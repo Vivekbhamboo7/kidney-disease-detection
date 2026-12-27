@@ -100,11 +100,12 @@ pip install numpy
 python -m kidney_detection generate            # 1000 synthetic images
 python -m kidney_detection train --epochs 12   # trains, saves model.npz
 python -m kidney_detection evaluate            # confusion matrix + scores
+python -m kidney_detection evaluate --confusion-csv counts.csv  # actual rows, predicted columns
 python -m kidney_detection predict --sample-class Stone
 python -m kidney_detection predict --image samples/tumor.png
 ```
 
-Run the tests (20 tests: generator, preprocessing, layer shapes,
+Run the tests (21 tests: CSV export, generator, preprocessing, layer shapes,
 convolution gradient check, training loss, metrics):
 
 ```bash

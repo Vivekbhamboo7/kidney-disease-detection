@@ -11,13 +11,14 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 
 import numpy as np
 
 from .cnn import SimpleCNN
 from .data import CLASSES, generate_dataset, generate_image, train_test_split
-from .metrics import format_report
+from .metrics import confusion_matrix, format_report
 from .preprocess import normalise, prepare_batch, resize_bilinear
 
 DATA_PATH = os.path.join("data", "dataset.npz")
@@ -68,6 +69,13 @@ def cmd_evaluate(args):
     model = SimpleCNN.load(args.model, n_classes=len(CLASSES))
     preds = model.predict(prepare_batch(X_test, INPUT_SIZE))
     print(format_report(y_test, preds, CLASSES))
+    if args.confusion_csv:
+        counts = confusion_matrix(y_test, preds, len(CLASSES))
+        with open(args.confusion_csv, "w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["actual/predicted", *CLASSES])
+            for label, row in zip(CLASSES, counts):
+                writer.writerow([label, *row])
 
 
 def cmd_predict(args):
@@ -116,6 +124,8 @@ def main(argv=None):
     p = sub.add_parser("evaluate", help="evaluate on the test split")
     p.add_argument("--data", default=DATA_PATH)
     p.add_argument("--model", default=MODEL_PATH)
+    p.add_argument("--confusion-csv", metavar="PATH",
+                   help="write confusion matrix counts with actual rows and predicted columns")
     p.set_defaults(func=cmd_evaluate)
 
     p = sub.add_parser("predict", help="predict one image")
